@@ -50,3 +50,23 @@ select CASE
 left join listens on listens.track_id = tracks.track_id
 group by band;
 
+-- Skip rate by mood band × time of day
+select 
+    CASE 
+        when tracks.mood_score is null then 'unlabelled' 
+        when tracks.mood_score <=3 then 'calm' 
+        when tracks.mood_score <=6 then 'medium' 
+        when tracks.mood_score <=10 then 'energetic' 
+    END as band,
+    CASE 
+        when CAST(strftime('%H', listens.played_at) AS INTEGER) <= 5 then 'night'
+        when CAST(strftime('%H', listens.played_at) AS INTEGER) <= 11 then 'morning'
+        when CAST(strftime('%H', listens.played_at) AS INTEGER) <= 17 then 'afternoon'
+        when CAST(strftime('%H', listens.played_at) AS INTEGER) <= 23 then 'evening'
+    END as time_of_day,
+    SUM(CASE WHEN listens.end_reason = 'skipped' THEN 1 ELSE 0 END) as skipped_number , 
+    COUNT(listens.track_id) as total_plays,
+    round(avg(listens.end_reason = 'skipped')*100, 2) as skip_rate
+    from tracks
+left join listens on listens.track_id = tracks.track_id
+group by band, time_of_day;
