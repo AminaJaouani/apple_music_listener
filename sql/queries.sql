@@ -19,4 +19,34 @@ Having COUNT(listens.track_id) > 0
 order by skip_rate desc;
 
 -- skip rate by hour of the day
+select STRFTIME('%H', listens.played_at) as hour, 
+    COUNT(listens.track_id) as total_plays, 
+    SUM(CASE WHEN listens.end_reason = 'skipped' THEN 1 ELSE 0 END) as skipped_number , 
+    round(avg(listens.end_reason = 'skipped')*100, 2) as skip_rate
+    from listens
+group by hour
+ORDER BY hour;
+
+-- Skip rate by day of week
+select STRFTIME('%w', listens.played_at) as day_of_week, 
+    COUNT(listens.track_id) as total_plays, 
+    SUM(CASE WHEN listens.end_reason = 'skipped' THEN 1 ELSE 0 END) as skipped_number , 
+    round(avg(listens.end_reason = 'skipped')*100, 2) as skip_rate
+    from listens
+group by day_of_week
+ORDER BY day_of_week;
+
+-- Skip rate by mood band
+select CASE 
+        when tracks.mood_score is null then 'unlabelled' 
+        when tracks.mood_score <=3 then 'calm' 
+        when tracks.mood_score <=6 then 'medium' 
+        when tracks.mood_score <=10 then 'energetic' 
+        END as band, 
+    SUM(CASE WHEN listens.end_reason = 'skipped' THEN 1 ELSE 0 END) as skipped_number , 
+    COUNT(listens.track_id) as total_plays,
+    round(avg(listens.end_reason = 'skipped')*100, 2) as skip_rate
+    from tracks
+left join listens on listens.track_id = tracks.track_id
+group by band;
 
