@@ -17,6 +17,11 @@ CREATE TABLE IF NOT EXISTS genres (
 CREATE TABLE IF NOT EXISTS tracks (
     track_id INTEGER PRIMARY KEY,
     artist_id INTEGER NOT NULL,
+    apple_track_id INTEGER UNIQUE,
+    album TEXT,
+    date_added TIMESTAMP,
+    in_library INTEGER CHECK (in_library == 1 or in_library == 0),
+    is_favorite INTEGER CHECK (in_library == 1 or in_library == 0),
     title TEXT NOT NULL,
     release_date DATE,
     duration_ms INTEGER,
@@ -41,6 +46,10 @@ CREATE TABLE IF NOT EXISTS track_genres (
 CREATE TABLE IF NOT EXISTS listens (
     listen_id INTEGER  PRIMARY KEY,
     track_id INTEGER NOT NULL,
+    utc_offset_seconds INTEGER,
+    shuffle_play INTEGER CHECK (shuffle_play == 1 or shuffle_play == 0),
+    auto_play INTEGER CHECK (shuffle_play == 1 or shuffle_play == 0),
+    repeat_play TEXT CHECK (repeat_play IN ('all', 'one', 'off')),
     played_at TIMESTAMP NOT NULL,
     ms_played INTEGER,
     start_position_ms INTEGER,
